@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Billing Analysis | Formal Methods</title>
+    <meta name="description" content="Hospital Billing Process Mining Dashboard - Formal Methods Academic Project">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-text">Hospital Billing</span>
+                </div>
+                <p class="logo-subtitle">Process Mining</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-panel="upload">
+                    <span class="nav-text">Data Acquisition</span>
+                </button>
+                <button class="nav-item" data-panel="preprocessing">
+                    <span class="nav-text">Preprocessing</span>
+                </button>
+                <button class="nav-item" data-panel="discovery">
+                    <span class="nav-text">Process Discovery</span>
+                </button>
+                <button class="nav-item" data-panel="conformance">
+                    <span class="nav-text">Conformance Analysis</span>
+                </button>
+                <button class="nav-item" data-panel="ltl">
+                    <span class="nav-text">LTL Verification</span>
+                </button>
+                <button class="nav-item" data-panel="analytics">
+                    <span class="nav-text">Analytics & Performance</span>
+                </button>
+                <button class="nav-item" data-panel="ai-compare">
+                    <span class="nav-text">AI Model Comparison</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator" id="apiStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1 id="panelTitle">Data Acquisition</h1>
+                </div>
+                <div class="header-right">
+                    <div class="data-badge" id="dataBadge" style="display: none;">
+                        <span class="badge-text" id="dataInfo">No data</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Panels Container -->
+            <div class="panels-container">
+                <!-- 1. DATA ACQUISITION Panel -->
+                <section class="panel active" id="panel-upload">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Event Log Import</h2>
+                                <p>Retrieve the dataset suitable for analysis (max 200MB)</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="upload-zone" id="uploadZone">
+                                    <p class="upload-text">Drag & drop event log file or click to browse</p>
+                                    <input type="file" id="fileInput" accept=".csv,.xes" hidden>
+                                    <p class="upload-formats">Supported formats: XES, CSV</p>
+                                </div>
+                                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill"></div>
+                                    </div>
+                                    <p class="progress-text">Uploading...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" id="summaryCard" style="display: none;">
+                            <div class="card-header">
+                                <h2>Dataset Statistics</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-grid" id="statsGrid"></div>
+                                <div class="activities-section" id="activitiesSection">
+                                    <h3>Activities</h3>
+                                    <div class="activities-list" id="activitiesList"></div>
+
+                                    <!-- New Glossary Section -->
+                                    <div id="activitiesGlossary"
+                                        style="margin-top: 32px; display: none; padding-top: 20px; border-top: 1px solid var(--border);">
+                                        <h3
+                                            style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 16px;">
+                                            Activity Glossary (Hospital Billing)</h3>
+                                        <div id="glossaryContainer"
+                                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PREPROCESSING Panel -->
+                <section class="panel" id="panel-preprocessing">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Data Preprocessing</h2>
+                                <p>Filtering, cleaning, and data augmentation</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="preprocessing-options">
+                                    <div class="option-group">
+                                        <h3 class="option-title">Filtering Options</h3>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="filterIncomplete" checked>
+                                            <span>Remove incomplete traces</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="filterOutliers">
+                                            <span>Remove outlier traces (>3σ)</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="filterDuplicates" checked>
+                                            <span>Remove duplicate events</span>
+                                        </label>
+                                    </div>
+                                    <div class="option-group">
+                                        <h3 class="option-title">Cleaning Options</h3>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="normalizeTimestamps" checked>
+                                            <span>Normalize timestamps</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="handleMissing">
+                                            <span>Handle missing values</span>
+                                        </label>
+                                    </div>
+                                    <div class="option-group">
+                                        <h3 class="option-title">Data Augmentation</h3>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" id="syntheticVariants">
+                                            <span>Generate synthetic variants</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" id="applyPreprocessing" disabled>
+                                    Apply Preprocessing
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PROCESS DISCOVERY Panel -->
+                <section class="panel" id="panel-discovery">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Process Discovery</h2>
+                                <p>Apply Alpha, Heuristic, and Inductive algorithms</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="algorithm-selector">
+                                    <button class="algo-btn" data-algo="alpha">
+                                        <span class="algo-name">Alpha Miner</span>
+                                    </button>
+                                    <button class="algo-btn" data-algo="heuristics">
+                                        <span class="algo-name">Heuristics Miner</span>
+                                    </button>
+                                    <button class="algo-btn active" data-algo="inductive">
+                                        <span class="algo-name">Inductive Miner</span>
+                                    </button>
+                                </div>
+
+                                <div class="params-section">
+                                    <div class="param-group" id="paramNoise">
+                                        <label>Noise Threshold</label>
+                                        <input type="range" id="noiseThreshold" min="0" max="1" step="0.1" value="0">
+                                        <span class="param-value" id="noiseValue">0.0</span>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-primary" id="runDiscovery" disabled>
+                                    Run Discovery
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card" id="discoveryResult" style="display: none;">
+                            <div class="card-header">
+                                <h2>Generated Process Model</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="visualization-container" id="vizContainer">
+                                    <img id="petriNetImage" alt="Petri Net">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. CONFORMANCE Panel -->
+                <section class="panel" id="panel-conformance">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Conformance Metrics</h2>
+                                <p>Evaluate the quality of discovered models</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="conformance-metrics">
+                                    <div class="metric-card" id="metricFitness">
+                                        <div class="metric-value" id="valueFitness">--</div>
+                                        <div class="metric-name">Fitness</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" id="barFitness" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card" id="metricPrecision">
+                                        <div class="metric-value" id="valuePrecision">--</div>
+                                        <div class="metric-name">Precision</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" id="barPrecision" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card" id="metricGeneralization">
+                                        <div class="metric-value" id="valueGeneralization">--</div>
+                                        <div class="metric-name">Generalization</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" id="barGeneralization" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card" id="metricSimplicity">
+                                        <div class="metric-value" id="valueSimplicity">--</div>
+                                        <div class="metric-name">Simplicity</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" id="barSimplicity" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-box" id="metricsInfo">
+                                    <p>Run discovery first to see conformance metrics.</p>
+                                </div>
+                                <button class="btn btn-primary" id="runConformance"
+                                    style="width: 100%; margin-top: 16px;">
+                                    Recalculate Metrics
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. LTL Verification Panel -->
+                <section class="panel" id="panel-ltl">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>LTL Verification</h2>
+                                <p>Verify temporal logic properties</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="ltl-form">
+                                    <div class="form-group">
+                                        <label>LTL Formula</label>
+                                        <input type="text" id="ltlCustomFormula" class="text-input"
+                                            placeholder="G(A -> F(B))">
+                                        <small class="form-hint">Operators: G (globally), F (eventually), X (next), U
+                                            (until), -> (implies)</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Or select a pattern</label>
+                                        <select id="ltlPattern" class="select-input">
+                                            <option value="">-- Custom --</option>
+                                            <optgroup label="Hospital Billing Patterns">
+                                                <option value="billing_completion" data-a="NEW" data-b="BILLED">Billing
+                                                    Completion: G(NEW → F(BILLED))</option>
+                                                <option value="code_validation" data-a="RELEASE" data-b="CODE OK">Code
+                                                    Validation: G(RELEASE → F(CODE OK))</option>
+                                                <option value="rejection_handling" data-a="REJECT" data-b="REOPEN">
+                                                    Rejection Handling: G(REJECT → F(REOPEN))</option>
+                                                <option value="no_code_error" data-a="CODE ERROR">No Code Errors:
+                                                    G(¬CODE ERROR)</option>
+                                            </optgroup>
+                                            <optgroup label="Generic Patterns">
+                                                <option value="response">Response: G(A → F(B))</option>
+                                                <option value="precedence">Precedence: (¬B U A) ∨ G(¬B)</option>
+                                                <option value="existence">Existence: F(A)</option>
+                                                <option value="absence">Absence: G(¬A)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row" id="patternActivities" style="display: none;">
+                                        <div class="form-group">
+                                            <label>Activity A</label>
+                                            <input type="text" id="ltlActivityA" class="text-input"
+                                                placeholder="Activity name">
+                                        </div>
+                                        <div class="form-group" id="activityBGroup">
+                                            <label>Activity B</label>
+                                            <input type="text" id="ltlActivityB" class="text-input"
+                                                placeholder="Activity name">
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-primary" id="verifyLtl" disabled>
+                                        Verify Property
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" id="ltlResult" style="display: none;">
+                            <div class="card-header">
+                                <h2>Verification Result</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="ltl-result-content" id="ltlResultContent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. ANALYTICS STATISTICS Panel -->
+                <section class="panel" id="panel-analytics">
+                    <div class="panel-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Process Statistics & Patterns</h2>
+                                <p>Deep dive into process execution frequency and behaviors</p>
+                            </div>
+                            <div class="card-body">
+                                <button class="btn btn-primary" id="refreshAnalytics" style="margin-bottom: 24px;">
+                                    Refresh Statistics
+                                </button>
+                                <button class="btn btn-primary" id="generateReport"
+                                    style="margin-bottom: 24px; background-color: var(--secondary); border-color: var(--secondary);">
+                                    📄 Generate Final Report
+                                </button>
+
+                                <!-- NEW: AI Optimization & Model Stats Hub -->
+                                <div
+                                    style="display: grid; grid-template-columns: 350px 1fr; gap: 24px; margin-bottom: 32px;">
+                                    <!-- Petri Net Stats -->
+                                    <div id="petriStats"
+                                        style="background: var(--bg-elevated); padding: 20px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--primary);">
+                                        <h3
+                                            style="font-size: 13px; margin-bottom: 16px; color: var(--primary-light); text-transform: uppercase; letter-spacing: 1px;">
+                                            Petri Net Structure</h3>
+                                        <div id="petriStatsContent"
+                                            style="display: flex; flex-direction: column; gap: 12px;">
+                                            <div style="color: var(--text-muted); font-size: 13px; font-style: italic;">
+                                                No model discovered yet. Run process discovery first.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Petri Net Bottleneck Analysis -->
+                                    <div id="bottleneckSection"
+                                        style="background: var(--bg-elevated); padding: 20px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--secondary);">
+                                        <h3
+                                            style="font-size: 13px; color: var(--secondary-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
+                                            Petri Net Bottleneck Analysis</h3>
+                                        <div id="bottleneckContent"
+                                            style="display: flex; flex-direction: column; gap: 10px;">
+                                            <div style="color: var(--text-muted); font-size: 13px; font-style: italic;">
+                                                Detailed performance data will appear here after calculation.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="analytics-grid"
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+                                    <!-- 1. Activity Frequency -->
+                                    <div class="chart-box"
+                                        style="background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h3 style="margin-bottom: 12px; font-size: 16px;">Activity Frequency</h3>
+                                        <canvas id="chartActivityFrequency"></canvas>
+                                    </div>
+
+                                    <!-- 2. Repeated Activities -->
+                                    <div class="chart-box"
+                                        style="background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h3 style="margin-bottom: 12px; font-size: 16px;">Repeated Activities (>3 times
+                                            in a row)</h3>
+                                        <canvas id="chartRepeatedActivities"></canvas>
+                                    </div>
+
+                                    <!-- 3. Top Variants -->
+                                    <div class="chart-box"
+                                        style="grid-column: 1 / -1; background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h3 style="margin-bottom: 12px; font-size: 16px;">Top 10 Most Frequent Process
+                                            Variants</h3>
+                                        <canvas id="chartVariants" style="height: 300px;"></canvas>
+                                    </div>
+
+                                    <!-- 4. Start Activities -->
+                                    <div class="chart-box"
+                                        style="background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h3 style="margin-bottom: 12px; font-size: 16px;">Start Activities</h3>
+                                        <canvas id="chartStartActivities"></canvas>
+                                    </div>
+
+                                    <!-- 5. End Activities -->
+                                    <div class="chart-box"
+                                        style="background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h3 style="margin-bottom: 12px; font-size: 16px;">End Activities</h3>
+                                        <canvas id="chartEndActivities"></canvas>
+                                    </div>
+
+                                </div> <!-- End Chart Grid -->
+
+                                <div class="analytics-tables" style="margin-top: 32px;">
+                                    <h3 style="margin-bottom: 16px;">Detailed Analysis Data</h3>
+
+                                    <div class="table-container"
+                                        style="overflow-x: auto; background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 24px;">
+                                        <h4 style="margin-bottom: 12px; opacity: 0.8;">Process Variants Details</h4>
+                                        <table class="data-table" id="tableVariants"
+                                            style="width: 100%; border-collapse: collapse; text-align: left;">
+                                            <thead>
+                                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                                    <th style="padding: 8px;">Rank</th>
+                                                    <th style="padding: 8px;">Variant (Activity Trace)</th>
+                                                    <th style="padding: 8px;">Count</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="table-container"
+                                        style="overflow-x: auto; background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <h4 style="margin-bottom: 12px; opacity: 0.8;">Repeated Activities (Potential
+                                            Rework)</h4>
+                                        <table class="data-table" id="tableRepetitions"
+                                            style="width: 100%; border-collapse: collapse; text-align: left;">
+                                            <thead>
+                                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                                    <th style="padding: 8px;">Activity</th>
+                                                    <th style="padding: 8px;">Repetitions (Streak)</th>
+                                                    <th style="padding: 8px;">Trace Count</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" id="panel-ai-compare">
+                    <div class="panel-content">
+                        <div class="card" style="border-left: 4px solid var(--primary); margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h2>Cross-Model Performance Validation</h2>
+                                <p>Formal data feed used for multi-model analysis</p>
+                            </div>
+                            <div class="card-body">
+                                <div id="comparisonMetrics"
+                                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                    <div class="info-box">
+                                        <p>Load data to see metrics feed...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 32px; text-align: center;">
+                            <button class="btn btn-primary" id="startComparison"
+                                style="padding: 16px 48px; font-size: 15px; border-radius: 4px; background: var(--primary);">
+                                Start Multi-Model Analysis
+                            </button>
+                        </div>
+
+                        <div id="comparisonGrid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                            <div class="card" style="min-height: 500px;">
+                                <div class="card-header" style="background: rgba(255, 255, 255, 0.03);">
+                                    <h2>GPT 4o Mini</h2>
+                                </div>
+                                <div class="card-body" id="result-gpt-4o-mini"
+                                    style="font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--text-primary);">
+                                    <div style="color: var(--text-muted); text-align: center; margin-top: 150px;">
+                                        Awaiting analysis...</div>
+                                </div>
+                            </div>
+
+                            <div class="card" style="min-height: 500px;">
+                                <div class="card-header" style="background: rgba(255, 255, 255, 0.03);">
+                                    <h2>GPT 4o</h2>
+                                </div>
+                                <div class="card-body" id="result-gpt-4o"
+                                    style="font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--text-primary);">
+                                    <div style="color: var(--text-muted); text-align: center; margin-top: 150px;">
+                                        Awaiting analysis...</div>
+                                </div>
+                            </div>
+
+                            <div class="card" style="min-height: 500px;">
+                                <div class="card-header" style="background: rgba(255, 255, 255, 0.03);">
+                                    <h2>Gemini 2.5 Flash</h2>
+                                </div>
+                                <div class="card-body" id="result-gemini-2.5-flash"
+                                    style="font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--text-primary);">
+                                    <div style="color: var(--text-muted); text-align: center; margin-top: 150px;">
+                                        Awaiting analysis...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Chat Widget (Interactive Analysis) -->
+    <div class="chat-widget" id="chatWidget">
+        <button class="chat-toggle" id="chatToggle">
+            <span class="chat-icon" style="font-size: 12px; font-weight: 700;">AI</span>
+        </button>
+
+        <div class="chat-popup" id="chatPopup" style="display: none;">
+            <div class="chat-header">
+                <span>AI Assistant (ProM + ChatBot)</span>
+                <button class="chat-close" id="chatClose">×</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message assistant-message">
+                    <div class="message-content">
+                        <p>Hello! I can help you analyze the Hospital Billing process, detect anomalies, and make
+                            predictions. How can I assist you?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <textarea id="chatInput" placeholder="Ask about anomalies, predictions..." rows="1"></textarea>
+                <button class="btn-send" id="sendMessage">→</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>

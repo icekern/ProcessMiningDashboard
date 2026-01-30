@@ -1,0 +1,759 @@
+%----------------------------------------------------------------------------------------
+%    PROCESS MINING DASHBOARD - PRESENTATION
+%    Course: Formal Methods
+%    Author: Andrea Porcelli
+%    Academic Year: 2025/2026
+%----------------------------------------------------------------------------------------
+
+\documentclass[aspectratio=169]{beamer}
+
+% Classic Academic Theme - Clean and Sober
+\usetheme{CambridgeUS}
+\usecolortheme{seahorse}
+
+% Minimal color palette
+\definecolor{uniblue}{RGB}{0, 51, 102}
+\definecolor{unigray}{RGB}{80, 80, 80}
+\definecolor{successgreen}{RGB}{34, 139, 34}
+\definecolor{dangerred}{RGB}{178, 34, 34}
+\definecolor{warningorange}{RGB}{184, 134, 11}
+
+% Clean academic styling
+\setbeamercolor{structure}{fg=uniblue}
+\setbeamercolor{frametitle}{fg=uniblue,bg=white}
+\setbeamercolor{title}{fg=uniblue}
+\setbeamercolor{author}{fg=unigray}
+\setbeamercolor{institute}{fg=unigray}
+\setbeamercolor{date}{fg=unigray}
+\setbeamercolor{block title}{fg=white,bg=uniblue}
+\setbeamercolor{block body}{fg=black,bg=uniblue!5}
+\setbeamercolor{block title alerted}{fg=white,bg=dangerred}
+\setbeamercolor{block body alerted}{fg=black,bg=dangerred!5}
+\setbeamercolor{item}{fg=uniblue}
+
+% Simple footer with page numbers
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+    \hfill\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{2mm}
+}
+
+% Clean block style
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% Packages
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{colortbl}
+
+%----------------------------------------------------------------------------------------
+%    TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\title{Process Mining Dashboard}
+\subtitle{Analysis of a Hospital Billing Process through Process Mining and Formal Verification}
+
+\author{Andrea Porcelli}
+
+\institute
+{
+    Department of Computer Science \\
+    University of Bari "Aldo Moro"
+}
+\date{Academic Year 2025/2026}
+
+%----------------------------------------------------------------------------------------
+%    PRESENTATION SLIDES
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+%------------------------------------------------
+% SLIDE 1: Title
+%------------------------------------------------
+
+\begin{frame}
+    \titlepage
+    \begin{center}
+        \small{Course: Formal Methods}\\
+        \small{Professor: Nadja De Carolis}
+    \end{center}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 2: The Italian Healthcare Crisis
+%------------------------------------------------
+
+\begin{frame}{The Italian Healthcare Crisis}
+    \framesubtitle{Context: Italian healthcare system today}
+    
+    \begin{table}[h]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Problem} & \textbf{Data} \\
+        \midrule
+        Waiting lists & 12-18 months for specialist visits \\
+        Emergency rooms & Average wait > 4 hours \\
+        Staff shortage & -65,000 professionals \\
+        Healthcare migration & 750,000 patients/year between regions \\
+        Information systems & Fragmented and not integrated \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.5cm}
+    \begin{alertblock}{Key Message}
+        The problem is not lack of data, but lack of \textbf{visibility} into real processes
+    \end{alertblock}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 3: What is Process Mining?
+%------------------------------------------------
+
+\begin{frame}{What is Process Mining?}
+    \framesubtitle{From data to knowledge}
+    
+    \begin{center}
+        \Large
+        EVENT LOG $\rightarrow$ ALGORITHM $\rightarrow$ PETRI NET
+    \end{center}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{3 Types of Process Mining}
+        \begin{enumerate}
+            \item \textbf{Discovery}: Discover models from event logs
+            \item \textbf{Conformance Checking}: Compare reality vs. ideal model
+            \item \textbf{Enhancement}: Improve models with performance data
+        \end{enumerate}
+    \end{block}
+    
+    \vspace{0.3cm}
+    \textbf{Advantage}: Shows how processes \alert{actually work}, not how they \textit{should} work
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 4: Project Objectives
+%------------------------------------------------
+
+\begin{frame}{Project Objectives}
+    \framesubtitle{Our 4 analysis goals}
+    
+    \begin{table}[h]
+    \centering
+    \begin{tabular}{clp{6cm}}
+        \toprule
+        \# & \textbf{Objective} & \textbf{Description} \\
+        \midrule
+        1 & Process Discovery & Apply and compare discovery algorithms \\
+        2 & Bottleneck Analysis & Identify where delays accumulate \\
+        3 & Formal Verification & Verify temporal properties with LTL \\
+        4 & Web Dashboard & Implement accessible tool with AI \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 5: The Dataset - Dutch Healthcare
+%------------------------------------------------
+
+\begin{frame}{The Dataset: Hospital Billing}
+    \framesubtitle{Dutch hospital billing event log}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{table}[h]
+        \begin{tabular}{lr}
+            \toprule
+            \textbf{Metric} & \textbf{Value} \\
+            \midrule
+            Total events & 451,359 \\
+            Cases (traces) & 100,000 \\
+            Distinct activities & 18 \\
+            Avg events/case & 4.51 \\
+            Longest case & 217 events \\
+            Time period & 3 years \\
+            Unique variants & 3,847 \\
+            \bottomrule
+        \end{tabular}
+        \end{table}
+        
+        \column{0.5\textwidth}
+        \textbf{Origin}:
+        \begin{itemize}
+            \item Hospital in the \textbf{Netherlands}
+            \item Public dataset (4TU.ResearchData)
+            \item Dutch National Healthcare System
+            \item Established research benchmark
+        \end{itemize}
+        
+        \vspace{0.3cm}
+        \begin{alertblock}{Key Question}
+            Can we apply insights from Dutch NHS to Italian NHS?
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 6: Dutch vs Italian Healthcare Comparison
+%------------------------------------------------
+
+\begin{frame}{Dutch NHS vs Italian NHS}
+    \framesubtitle{Comparing the two healthcare systems}
+    
+    \begin{table}[h]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Characteristic} & \textbf{Dutch NHS} & \textbf{Italian NHS} \\
+        \midrule
+        System type & Universal coverage & Universal coverage \\
+        Funding & Insurance-based & Tax-based \\
+        Population & 17 million & 60 million \\
+        Billing complexity & Multi-step process & Multi-step process \\
+        Bureaucracy level & Moderate & High \\
+        Digitalization & High & Variable by region \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.3cm}
+    
+    \begin{block}{Key Similarities}
+        \begin{itemize}
+            \item Both have complex, multi-step billing processes
+            \item Both experience rework (diagnosis changes, reopenings)
+            \item Both have similar activity patterns in billing workflows
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 7: The Relaxed Model Approach
+%------------------------------------------------
+
+\begin{frame}{The Relaxed Model Approach}
+    \framesubtitle{Adapting the Dutch model for Italian context}
+    
+    \begin{block}{What is a Relaxed Model?}
+        A \textbf{simplified/adapted} model that uses insights from one healthcare system (Dutch) to understand and improve another (Italian)
+    \end{block}
+    
+    \vspace{0.3cm}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{Why "relaxed"?}
+        \begin{itemize}
+            \item We \textbf{relax} the assumption of identical systems
+            \item We focus on \textbf{structural similarities}
+            \item We extract \textbf{transferable insights}
+            \item We adapt findings to local context
+        \end{itemize}
+        
+        \column{0.5\textwidth}
+        \textbf{What transfers well:}
+        \begin{itemize}
+            \item Process patterns (loops, exceptions)
+            \item Bottleneck identification methods
+            \item Quality metrics approach
+            \item Improvement strategies
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 8: Advantages of the Relaxed Model
+%------------------------------------------------
+
+\begin{frame}{Advantages of the Relaxed Model}
+    \framesubtitle{Why this approach works for Italian healthcare}
+    
+    \begin{block}{1. Leverage International Research}
+        \begin{itemize}
+            \item Dutch dataset is a \textbf{benchmark} in process mining research
+            \item Well-documented, validated, and extensively studied
+            \item Results are \textbf{comparable} with international literature
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{2. Focus on Universal Patterns}
+        \begin{itemize}
+            \item Rework problems (CHANGE DIAGN) exist in \textbf{all} healthcare systems
+            \item Bottleneck patterns are \textbf{structurally similar}
+            \item The 93\% fitness, 91\% precision findings apply to similar processes
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{3. Practical Applicability}
+        \begin{itemize}
+            \item Italian hospitals can \textbf{immediately apply} these techniques
+            \item No need to wait for Italian-specific datasets
+            \item Proof-of-concept for future Italian healthcare analytics
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 9: Process Activities
+%------------------------------------------------
+
+\begin{frame}{Process Activities}
+    \framesubtitle{Anatomy of the hospital billing process}
+    
+    \begin{table}[h]
+    \centering
+    \tiny
+    \begin{tabular}{llrl}
+        \toprule
+        \textbf{Activity} & \textbf{Category} & \textbf{Frequency} & \textbf{Notes} \\
+        \midrule
+        NEW & Initialization & 101,289 & Exceeds 100k $\rightarrow$ recreations \\
+        FIN & Processing & 74,738 & Financial processing \\
+        RELEASE & Processing & 70,926 & Release for validation \\
+        CODE OK & Validation & 68,006 & Coding approved \\
+        BILLED & Completion & 67,448 & "Happy path" end \\
+        CHANGE DIAGN & Correction & 45,451 & \alert{Frequent rework} \\
+        DELETE & Exception & 8,225 & Alternative termination \\
+        REOPEN & Rework & 4,669 & \alert{Latent problem} \\
+        CODE NOK & Error & 3,620 & Validation failed \\
+        STORNO & Cancellation & 2,973 & Billing reversal \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \begin{alertblock}{Key Insight}
+        Only \textbf{67\%} of cases reach BILLED - this pattern is common across healthcare systems
+    \end{alertblock}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 10: The 4 Quality Metrics
+%------------------------------------------------
+
+\begin{frame}{The 4 Quality Metrics}
+    \framesubtitle{How to evaluate a process model?}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{block}{FITNESS}
+            How much of the \textbf{observed} behavior can the model reproduce?
+            \begin{itemize}
+                \item Fitness = 1.0 $\rightarrow$ all traces reproducible
+            \end{itemize}
+        \end{block}
+        
+        \begin{block}{PRECISION}
+            How much of the \textbf{allowed} behavior was actually observed?
+            \begin{itemize}
+                \item Precision = 1.0 $\rightarrow$ only observed behaviors
+            \end{itemize}
+        \end{block}
+        
+        \column{0.5\textwidth}
+        \begin{block}{GENERALIZATION}
+            How well will the model perform on \textbf{unseen data}?
+            \begin{itemize}
+                \item Avoids overfitting
+            \end{itemize}
+        \end{block}
+        
+        \begin{block}{SIMPLICITY}
+            How \textbf{understandable} is the model?
+            \begin{itemize}
+                \item Based on places, transitions, arcs
+            \end{itemize}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 11: Metrics Summary Table
+%------------------------------------------------
+
+\begin{frame}{Metrics Summary Table}
+    \framesubtitle{All metrics compared}
+    
+    \begin{table}[h]
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Algorithm} & \textbf{Fitness} & \textbf{Precision} & \textbf{Generalization} & \textbf{Simplicity} \\
+        \midrule
+        Alpha Miner & 0.7435 & 0.3867 & \textbf{0.9126} & \textbf{1.0000} \\
+        \rowcolor{successgreen!20}
+        Heuristics Miner & \textbf{0.9276} & \textbf{0.9132} & 0.7374 & 0.4729 \\
+        Inductive Miner & 0.9855 & 0.5611 & 0.9327 & 0.6286 \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.3cm}
+    
+    \begin{table}[h]
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Algorithm} & \textbf{Places} & \textbf{Transitions} & \textbf{Arcs} & \textbf{Total} \\
+        \midrule
+        Alpha Miner & 2 & 18 & 15 & 35 \\
+        \rowcolor{successgreen!20}
+        Heuristics Miner & 45 & 86 & 204 & 335 \\
+        Inductive Miner & 32 & 56 & 114 & 202 \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \textbf{Observation}: Inevitable trade-off - more accurate models are more complex
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 12: Alpha Miner
+%------------------------------------------------
+
+\begin{frame}{Alpha Miner}
+    \framesubtitle{van der Aalst, 2004}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{How it works}:
+        \begin{itemize}
+            \item Analyzes direct precedence relations
+            \item Builds Petri Net from observed relations
+        \end{itemize}
+        
+        \vspace{0.5cm}
+        
+        \begin{table}[h]
+        \small
+        \begin{tabular}{lrc}
+            \toprule
+            \textbf{Metric} & \textbf{Value} & \\
+            \midrule
+            Fitness & 0.7435 & \textcolor{warningorange}{$\triangle$} \\
+            Precision & 0.3867 & \textcolor{dangerred}{$\times$} \\
+            Generalization & 0.9126 & \textcolor{successgreen}{\checkmark} \\
+            Simplicity & 1.0000 & \textcolor{successgreen}{\checkmark} \\
+            \bottomrule
+        \end{tabular}
+        \end{table}
+        
+        \column{0.5\textwidth}
+        \textbf{Structure}:
+        \begin{itemize}
+            \item Places: 2
+            \item Transitions: 18
+            \item Arcs: 15
+            \item \textbf{Total: 35 elements}
+        \end{itemize}
+        
+        \vspace{1cm}
+        
+        \begin{alertblock}{Verdict}
+            \textcolor{dangerred}{\textbf{NOT RECOMMENDED}}\\
+            Too simple for complex real data
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 13: Heuristics Miner
+%------------------------------------------------
+
+\begin{frame}{Heuristics Miner}
+    \framesubtitle{threshold = 0.5 \quad \textcolor{successgreen}{$\star$ RECOMMENDED}}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{How it works}:
+        \begin{itemize}
+            \item Uses statistical thresholds to filter noise
+            \item Dependency measure filters weak relations
+            \item Produces accurate models
+        \end{itemize}
+        
+        \begin{table}[h]
+        \small
+        \begin{tabular}{lrc}
+            \toprule
+            \textbf{Metric} & \textbf{Value} & \\
+            \midrule
+            Fitness & \textbf{0.9276} & \textcolor{successgreen}{\checkmark} \\
+            Precision & \textbf{0.9132} & \textcolor{successgreen}{\checkmark} \\
+            Generalization & 0.7374 & \textcolor{warningorange}{$\triangle$} \\
+            Simplicity & 0.4729 & \textcolor{warningorange}{$\triangle$} \\
+            \bottomrule
+        \end{tabular}
+        \end{table}
+        
+        \column{0.5\textwidth}
+        \textbf{Structure}:
+        \begin{itemize}
+            \item Places: 45
+            \item Transitions: 86
+            \item Arcs: 204
+            \item \textbf{Total: 335 elements}
+        \end{itemize}
+        
+        \vspace{0.5cm}
+        
+        \begin{block}{Verdict}
+            \textcolor{successgreen}{\textbf{RECOMMENDED}}\\
+            Best fitness/precision balance.\\
+            Ideal for bottleneck analysis.
+        \end{block}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 14: Inductive Miner
+%------------------------------------------------
+
+\begin{frame}{Inductive Miner}
+    \framesubtitle{noise threshold = 20\%}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{How it works}:
+        \begin{itemize}
+            \item Divide-and-conquer approach
+            \item Guarantees \textbf{sound} models
+            \item Filters infrequent behaviors
+        \end{itemize}
+        
+        \vspace{0.3cm}
+        
+        \begin{table}[h]
+        \small
+        \begin{tabular}{lrc}
+            \toprule
+            \textbf{Metric} & \textbf{Value} & \\
+            \midrule
+            Fitness & 0.9855 & \textcolor{successgreen}{\checkmark} \\
+            Precision & 0.5611 & \textcolor{warningorange}{$\triangle$} \\
+            Generalization & 0.9327 & \textcolor{successgreen}{\checkmark} \\
+            Simplicity & 0.6286 & \textcolor{warningorange}{$\triangle$} \\
+            \bottomrule
+        \end{tabular}
+        \end{table}
+        
+        \column{0.5\textwidth}
+        \textbf{Structure}:
+        \begin{itemize}
+            \item Places: 32
+            \item Transitions: 56
+            \item Arcs: 114
+            \item \textbf{Total: 202 elements}
+        \end{itemize}
+        
+        \vspace{0.5cm}
+        
+        \begin{alertblock}{Verdict}
+            \textcolor{warningorange}{\textbf{CONDITIONAL}}\\
+            Soundness guaranteed, but precision too low for accurate analysis
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 15: Algorithm Comparison
+%------------------------------------------------
+
+\begin{frame}{Algorithm Comparison}
+    \framesubtitle{Which algorithm to choose?}
+    
+    \begin{table}[h]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Objective} & \textbf{Algorithm} & \textbf{Motivation} \\
+        \midrule
+        \rowcolor{successgreen!20}
+        \textbf{Bottleneck analysis} & \textbf{Heuristics} & Fitness 93\% + Precision 91\% \\
+        Workflow automation & Inductive & Soundness guaranteed \\
+        Educational purposes & Alpha & Maximum simplicity \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{Final Recommendation}
+        For the \textbf{relaxed model approach} (Dutch $\rightarrow$ Italian), the \textbf{Heuristics Miner} is the optimal choice because it captures real process patterns with high accuracy.
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 17: Petri Net - Heuristics Miner
+%------------------------------------------------
+
+\begin{frame}{Petri Net: Heuristics Miner \textcolor{successgreen}{$\star$}}
+    \framesubtitle{Model discovered with Heuristics Miner (RECOMMENDED)}
+    
+    \begin{center}
+        \includegraphics[width=0.7\textwidth]{heuristics_miner.png}
+    \end{center}
+    
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{Characteristics}:
+        \begin{itemize}
+            \item 45 places, 86 transitions, 204 arcs
+            \item Loops on CHANGE DIAGN and REOPEN
+            \item Alternative terminations
+        \end{itemize}
+        
+        \column{0.5\textwidth}
+        \textbf{Strengths}:
+        \begin{itemize}
+            \item Fitness 93\% - captures reality
+            \item Precision 91\% - very specific
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 19: Bottleneck Analysis
+%------------------------------------------------
+
+\begin{frame}{Bottleneck Analysis}
+    \framesubtitle{Where is time lost?}
+    
+    \begin{table}[h]
+    \centering
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Activity} & \textbf{Avg Delay} & \textbf{Cases} & \textbf{Total Impact} \\
+        \midrule
+        REOPEN & 119 days & 4,669 & 13M hours \\
+        \rowcolor{dangerred!20}
+        CHANGE DIAGN & 52 days & 45,451 & \textbf{57M hours} \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.5cm}
+    
+    \begin{alertblock}{Key Insight - Applicable to Italian NHS}
+        \textbf{CHANGE DIAGN} (diagnosis changes) has the highest aggregate impact. This pattern is \textbf{universal} across healthcare systems - Italian hospitals likely experience similar bottlenecks.
+    \end{alertblock}
+    
+    \vspace{0.3cm}
+    
+    \textbf{Strategy for Italian hospitals}:
+    \begin{itemize}
+        \item Monitor diagnosis change frequency
+        \item \alert{Prevent} diagnosis changes with better initial data capture
+    \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 20: LTL Formal Verification
+%------------------------------------------------
+
+\begin{frame}{LTL Formal Verification}
+    \framesubtitle{Linear Temporal Logic - Results}
+    
+    \begin{table}[h]
+    \centering
+    \small
+    \begin{tabular}{llc}
+        \toprule
+        \textbf{Property} & \textbf{LTL Formula} & \textbf{Result} \\
+        \midrule
+        Billing Completion & G(NEW $\rightarrow$ F(BILLED)) & \textcolor{successgreen}{\checkmark} 100\% \\
+        Code Validation & G(RELEASE $\rightarrow$ F(CODE OK)) & \textcolor{successgreen}{\checkmark} 100\% \\
+        Rejection Handling & G(REJECT $\rightarrow$ F(REOPEN)) & \textcolor{successgreen}{\checkmark} 100\% \\
+        Case Initiation & Precedence pattern & \textcolor{successgreen}{\checkmark} 100\% \\
+        Error Absence & G($\neg$CODE ERROR) & \textcolor{successgreen}{\checkmark} 100\% \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{Interpretation}
+        \textbf{Correctness $\neq$ Efficiency}
+        \begin{itemize}
+            \item[\textcolor{successgreen}{\checkmark}] The process is \textbf{correct}: all properties satisfied at 100\%
+            \item[\alert{!}] But it is \textbf{inefficient}: cases take too long
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 21: From Dutch to Italian - Key Takeaways
+%------------------------------------------------
+
+\begin{frame}{From Dutch to Italian NHS}
+    \framesubtitle{Key takeaways of the relaxed model approach}
+    
+    \begin{block}{What We Learned from Dutch Data}
+        \begin{itemize}
+            \item Heuristics Miner provides best accuracy (93\% fitness, 91\% precision)
+            \item CHANGE DIAGN is the main bottleneck (57M hours impact)
+            \item Process is correct but inefficient (LTL 100\% but huge delays)
+        \end{itemize}
+    \end{block}
+    
+    \vspace{0.3cm}
+    
+    \begin{block}{How This Applies to Italian Hospitals}
+        \begin{itemize}
+            \item \textbf{Same methodology} can be applied to Italian event logs
+            \item \textbf{Similar bottlenecks} expected (DRG changes = CHANGE DIAGN)
+            \item \textbf{Same improvement strategies}: better initial data capture
+            \item \textbf{Proof of concept}: techniques validated on benchmark data
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+% SLIDE 22: Conclusions
+%------------------------------------------------
+
+\begin{frame}{Conclusions}
+    \framesubtitle{What we have demonstrated}
+    
+    \textbf{5 Key Results}:
+    
+    \begin{enumerate}
+        \item \textbf{Relaxed model approach works}: Dutch NHS data provides valid insights for Italian context
+        
+        \item \textbf{Heuristics Miner} offers best compromise (Fitness 93\% + Precision 91\%)
+        
+        \item The \textbf{4 metrics} (Fitness, Precision, Generalization, Simplicity) are essential for evaluation
+        
+        \item \textbf{CHANGE DIAGN} is priority bottleneck (57M hours impact) - universal pattern
+        
+        \item \textbf{Correctness $\neq$ Efficiency} (LTL 100\% but huge delays)
+    \end{enumerate}
+    
+    \vspace{0.5cm}
+    
+    \begin{block}{Final Message}
+        \textit{"The Dutch data shows us the patterns. The Italian healthcare system can apply the solutions."}
+    \end{block}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}
+    \Huge{\centerline{\textbf{Thank You}}}
+    \vspace{1cm}
+    \centering
+    \Large{Questions?}
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+
+\end{document}

@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.env
+.venv
+env/
+venv/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Uploads and generated files
+uploads/
+*.xes
+*.csv
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.synctex.gz
+
+# Large files
+*.mp4
+docs/2026-01-30 19-57-13.mp4
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Experiments (data files)
+experiments/
+
+# Test outputs
+tests/__pycache__/
+
+# Temporary
+*.tmp
+*.bak
